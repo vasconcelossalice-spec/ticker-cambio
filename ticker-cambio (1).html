@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ticker Câmbio</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .ticker-wrapper {
+    width: 100%;
+    background: linear-gradient(90deg, #0a0f1e 0%, #0d1528 40%, #0a0f1e 100%);
+    border-top: 1px solid rgba(0, 212, 255, 0.3);
+    border-bottom: 1px solid rgba(0, 212, 255, 0.3);
+    height: 44px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.1), inset 0 0 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .ticker-label {
+    background: linear-gradient(135deg, #00d4ff, #0066ff);
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 2px;
+    padding: 0 16px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    z-index: 10;
+    flex-shrink: 0;
+    text-transform: uppercase;
+    position: relative;
+  }
+
+  .ticker-label::after {
+    content: '';
+    position: absolute;
+    right: -10px;
+    top: 0;
+    width: 0;
+    height: 0;
+    border-top: 44px solid transparent;
+    border-left: 10px solid #0066ff;
+  }
+
+  .ticker-fade-left {
+    position: absolute;
+    left: 115px;
+    top: 0;
+    width: 40px;
+    height: 100%;
+    background: linear-gradient(90deg, #0a0f1e, transparent);
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .ticker-fade-right {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 60px;
+    height: 100%;
+    background: linear-gradient(270deg, #0a0f1e, transparent);
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .ticker-scroll-area {
+    overflow: hidden;
+    flex: 1;
+    height: 100%;
+    position: relative;
+    margin-left: 14px;
+  }
+
+  .ticker-track {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    white-space: nowrap;
+    animation: scroll-ticker 28s linear infinite;
+    will-change: transform;
+  }
+
+  .ticker-track:hover {
+    animation-play-state: paused;
+  }
+
+  @keyframes scroll-ticker {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 28px;
+    height: 100%;
+    border-right: 1px solid rgba(0, 212, 255, 0.1);
+    cursor: default;
+    transition: background 0.2s;
+  }
+
+  .ticker-item:hover {
+    background: rgba(0, 212, 255, 0.05);
+  }
+
+  .currency-flag {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .currency-pair {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: rgba(180, 210, 255, 0.7);
+    text-transform: uppercase;
+  }
+
+  .currency-value {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    color: #e8f4ff;
+    letter-spacing: 0.5px;
+    min-width: 60px;
+  }
+
+  .currency-change {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.3px;
+  }
+
+  .positive {
+    color: #00e676;
+    background: rgba(0, 230, 118, 0.1);
+    border: 1px solid rgba(0, 230, 118, 0.2);
+  }
+
+  .negative {
+    color: #ff5252;
+    background: rgba(255, 82, 82, 0.1);
+    border: 1px solid rgba(255, 82, 82, 0.2);
+  }
+
+  .neutral {
+    color: #90a4ae;
+    background: rgba(144, 164, 174, 0.1);
+    border: 1px solid rgba(144, 164, 174, 0.2);
+  }
+
+  .arrow {
+    font-size: 10px;
+    margin-right: 2px;
+  }
+
+  .divider {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 20px;
+    color: rgba(0, 212, 255, 0.2);
+    font-size: 18px;
+  }
+
+  .last-update {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: rgba(0, 212, 255, 0.35);
+    letter-spacing: 1px;
+    padding: 0 20px;
+    white-space: nowrap;
+  }
+
+  .loading-pulse {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: #00d4ff;
+    border-radius: 50%;
+    margin-right: 8px;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.7); }
+  }
+
+  .status-dot {
+    width: 5px;
+    height: 5px;
+    background: #00e676;
+    border-radius: 50%;
+    margin-right: 6px;
+    flex-shrink: 0;
+    box-shadow: 0 0 6px #00e676;
+    animation: pulse-green 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-green {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ticker-wrapper">
+  <div class="ticker-label">
+    <span class="loading-pulse" id="statusPulse"></span>
+    CÂMBIO
+  </div>
+  <div class="ticker-fade-left"></div>
+  <div class="ticker-scroll-area">
+    <div class="ticker-track" id="tickerTrack">
+      <span style="font-family:'Share Tech Mono',monospace;color:rgba(0,212,255,0.5);font-size:12px;padding:0 20px;">Carregando cotações...</span>
+    </div>
+  </div>
+  <div class="ticker-fade-right"></div>
+</div>
+
+<script>
+  const currencies = [
+    { code: 'USD', label: 'USD/BRL', flag: '🇺🇸', name: 'Dólar' },
+    { code: 'EUR', label: 'EUR/BRL', flag: '🇪🇺', name: 'Euro' },
+    { code: 'JPY', label: 'JPY/BRL', flag: '🇯🇵', name: 'Iene' },
+    { code: 'GBP', label: 'GBP/BRL', flag: '🇬🇧', name: 'Libra' },
+    { code: 'BTC', label: 'BTC/BRL', flag: '₿',  name: 'Bitcoin' },
+  ];
+
+  let ratesData = {};
+  let lastUpdate = null;
+
+  async function fetchRates() {
+    try {
+      const codes = currencies.map(c => `${c.code}-BRL`).join(',');
+      const apiUrl = `https://economia.awesomeapi.com.br/last/${codes}`;
+      const proxy = `https://corsproxy.io/?url=${encodeURIComponent(apiUrl)}`;
+      const res = await fetch(proxy);
+      const json = await res.json();
+
+      currencies.forEach(cur => {
+        const key = `${cur.code}BRL`;
+        if (json[key]) {
+          ratesData[cur.code] = {
+            bid: parseFloat(json[key].bid),
+            pctChange: parseFloat(json[key].pctChange),
+            varBid: parseFloat(json[key].varBid),
+          };
+        }
+      });
+
+      lastUpdate = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      renderTicker();
+    } catch (e) {
+      console.error('Erro ao buscar cotações:', e);
+    }
+  }
+
+  function formatValue(value, code) {
+    if (code === 'BTC') return value.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    if (code === 'JPY') return value.toLocaleFixed ? value.toFixed(4) : value.toLocaleString('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+    return value.toLocaleString('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  }
+
+  function buildItem(cur) {
+    const data = ratesData[cur.code];
+    if (!data) return '';
+
+    const isPos = data.pctChange > 0;
+    const isNeg = data.pctChange < 0;
+    const cls = isPos ? 'positive' : isNeg ? 'negative' : 'neutral';
+    const arrow = isPos ? '▲' : isNeg ? '▼' : '●';
+    const sign = isPos ? '+' : '';
+    const valueStr = formatValue(data.bid, cur.code);
+    const changeStr = `${arrow} ${sign}${data.pctChange.toFixed(2)}%`;
+
+    return `
+      <span class="ticker-item">
+        <span class="currency-flag">${cur.flag}</span>
+        <span class="currency-pair">${cur.label}</span>
+        <span class="currency-value">R$ ${valueStr}</span>
+        <span class="currency-change ${cls}">${changeStr}</span>
+      </span>
+    `;
+  }
+
+  function renderTicker() {
+    const track = document.getElementById('tickerTrack');
+    if (!Object.keys(ratesData).length) return;
+
+    const items = currencies.map(buildItem).join(`<span class="divider">·</span>`);
+    const updateTag = lastUpdate
+      ? `<span class="last-update"><span class="status-dot" style="display:inline-block;"></span>ATU: ${lastUpdate}</span>`
+      : '';
+
+    // Duplica para loop contínuo
+    const content = items + `<span class="divider">◆</span>` + updateTag + `<span style="padding:0 30px;"></span>` + items + `<span class="divider">◆</span>` + updateTag + `<span style="padding:0 30px;"></span>`;
+    track.innerHTML = content;
+  }
+
+  // Inicia e agenda atualização a cada 30 segundos
+  fetchRates();
+  setInterval(fetchRates, 30000);
+</script>
+
+</body>
+</html>
